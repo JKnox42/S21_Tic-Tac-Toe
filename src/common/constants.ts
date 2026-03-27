@@ -1,0 +1,4 @@
+export const BOARD_SIZE = 3;
+export const PLAYER_X = 1; // Крестики (игрок)
+export const PLAYER_O = 2; // Нолики (компьютер)
+export const EMPTY_CELL = 0;

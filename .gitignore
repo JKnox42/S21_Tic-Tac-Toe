@@ -104,7 +104,6 @@
 *.mts
 *.rm
 *.rmvb
-*.ts
 *.vcd
 *.vid
 *.vob
@@ -121,7 +120,6 @@
 *.stl
  
 # Kernel Module Compile Results
-*.mod*
 *.cmd
 .tmp_versions/
 modules.order
@@ -129,3 +127,8 @@ Module.symvers
 Mkfile.old
 Makefile.old
 dkms.conf
+
+node_modules/
+dist/
+*.log
+.DS_Store
