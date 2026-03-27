@@ -18,4 +18,20 @@ export class GameStorageEntity implements GameEntity {
     public createdAt: Date = new Date(),
     public updatedAt: Date = new Date(),
   ) {}
+
+  updateBoard(boardData: number[][]): void {
+    this.boardData = boardData;
+    this.updatedAt = new Date();
+  }
+
+  updateGameStatus(
+    currentTurn: number,
+    winner: number | null,
+    isGameOver: boolean,
+  ): void {
+    this.currentTurn = currentTurn;
+    this.winner = winner;
+    this.isGameOver = isGameOver;
+    this.updatedAt = new Date();
+  }
 }
