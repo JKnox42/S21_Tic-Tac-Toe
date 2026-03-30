@@ -23,15 +23,30 @@ export class Game implements IGame {
   }
 
   makeMove(row: number, col: number, player: number): boolean {
-    if (this.isGameOver) return false;
-    if (this.currentTurn !== player) return false;
+    console.log(`=== makeMove: player ${player} to [${row}][${col}] ===`);
+
+    if (this.isGameOver) {
+      console.log("Game is over");
+      return false;
+    }
+
+    if (this.currentTurn !== player) {
+      console.log(`Wrong turn: expected ${this.currentTurn}, got ${player}`);
+      return false;
+    }
 
     const success = this.board.makeMove(row, col, player);
     if (success) {
       this.currentTurn = this.currentTurn === PLAYER_X ? PLAYER_O : PLAYER_X;
       this.checkAndUpdateGameStatus();
+      console.log("Move successful, new turn:", this.currentTurn);
+      console.log("Game over:", this.isGameOver);
+      console.log("Winner:", this.winner);
+      return true;
     }
-    return success;
+
+    console.log("Move failed - invalid position");
+    return false;
   }
 
   private checkAndUpdateGameStatus(): void {

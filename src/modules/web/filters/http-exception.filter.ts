@@ -6,7 +6,7 @@ import {
   HttpStatus,
 } from "@nestjs/common";
 import { Request, Response } from "express";
-import { ErrorResponseDto } from "../models/game.dto";
+import { ErrorResponseDto } from "../models";
 
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {

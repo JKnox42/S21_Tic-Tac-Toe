@@ -4,7 +4,7 @@ import { DomainModule } from "./modules/domain/domain.module";
 import { DatasourceModule } from "./modules/datasource/datasource.module";
 
 @Module({
-  imports: [WebModule, DomainModule, DatasourceModule],
+  imports: [DomainModule, DatasourceModule, WebModule],
   controllers: [],
   providers: [],
 })

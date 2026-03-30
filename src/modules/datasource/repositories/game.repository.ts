@@ -69,6 +69,7 @@ export class GameRepository {
       throw new NotFoundException(`Игра с UUID ${game.uuid} не найдена`);
     }
 
+    // Сохраняем обновленную игру
     await this.save(game);
     return game;
   }

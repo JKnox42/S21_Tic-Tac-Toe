@@ -3,7 +3,7 @@ import { GameRepository } from "../repositories/game.repository";
 import { GameService } from "../../domain/services/game.service";
 import { Game } from "../../domain/models/game.model";
 import { IGameService } from "../../domain/interfaces/game-service.interface";
-import { PLAYER_X } from "../../../common/constants";
+import { PLAYER_X, PLAYER_O } from "../../../common/constants";
 
 @Injectable()
 export class GameManagementService implements IGameService {
@@ -33,8 +33,13 @@ export class GameManagementService implements IGameService {
     uuid: string,
     userMove: { row: number; col: number },
   ): Promise<Game> {
+    console.log("=== processUserMove ===");
+    console.log("UUID:", uuid);
+    console.log("Move:", userMove);
+
     // Получаем текущую игру
     const game = await this.gameRepository.findByIdOrFail(uuid);
+    console.log("Game found, current turn:", game.currentTurn);
 
     // Проверяем, не завершена ли игра
     if (game.isGameOver) {
@@ -46,44 +51,69 @@ export class GameManagementService implements IGameService {
       throw new BadRequestException("Сейчас не ваш ход");
     }
 
+    // Проверяем, что ход валидный
+    if (!game.isValidMove(userMove.row, userMove.col)) {
+      throw new BadRequestException("Некорректный ход: клетка занята");
+    }
+
     // Выполняем ход пользователя
-    const updatedGame = this.gameService.makeMove(
-      game,
-      userMove.row,
-      userMove.col,
-      PLAYER_X,
-    );
+    console.log("Making user move...");
+    game.makeMove(userMove.row, userMove.col, PLAYER_X);
+    console.log("User move made, new board:", game.getBoardMatrix());
 
     // Сохраняем обновленную игру
-    await this.gameRepository.update(updatedGame);
+    await this.gameRepository.update(game);
+    console.log("Game saved after user move");
 
-    // Если игра не завершена после хода пользователя, делаем ход компьютера
-    if (!updatedGame.isGameOver && updatedGame.currentTurn !== PLAYER_X) {
+    // Если игра не завершена, делаем ход компьютера
+    if (!game.isGameOver) {
+      console.log("Making computer move...");
       try {
-        const computerMove = this.getNextMove(updatedGame);
-        const gameWithComputerMove = this.gameService.makeMove(
-          updatedGame,
-          computerMove.row,
-          computerMove.col,
-          updatedGame.currentTurn,
-        );
+        const computerMove = this.getNextMove(game);
+        console.log("Computer move:", computerMove);
 
-        await this.gameRepository.update(gameWithComputerMove);
-        return gameWithComputerMove;
+        if (computerMove.row !== -1 && computerMove.col !== -1) {
+          game.makeMove(computerMove.row, computerMove.col, PLAYER_O);
+          console.log("Computer move made, new board:", game.getBoardMatrix());
+          await this.gameRepository.update(game);
+          console.log("Game saved after computer move");
+        } else {
+          console.log("No available moves for computer");
+        }
       } catch (error) {
-        // Если нет доступных ходов, просто возвращаем игру
-        return updatedGame;
+        console.error("Computer move error:", error);
       }
     }
 
-    return updatedGame;
+    return game;
   }
 
   /**
    * Реализация методов интерфейса IGameService
    */
   getNextMove(game: Game): { row: number; col: number } {
-    return this.gameService.getNextMove(game);
+    console.log("=== getNextMove called ===");
+    console.log("Game isGameOver:", game.isGameOver);
+    console.log("Game currentTurn:", game.currentTurn);
+
+    if (game.isGameOver) {
+      console.log("Game is over, returning -1");
+      return { row: -1, col: -1 };
+    }
+
+    if (game.currentTurn !== PLAYER_O) {
+      console.log("Not computer turn, returning -1");
+      return { row: -1, col: -1 };
+    }
+
+    try {
+      const bestMove = this.gameService.getNextMove(game);
+      console.log("Best move from minimax:", bestMove);
+      return bestMove;
+    } catch (error) {
+      console.error("Error getting next move:", error);
+      return { row: -1, col: -1 };
+    }
   }
 
   validateBoard(game: Game, newBoard: number[][]): boolean {

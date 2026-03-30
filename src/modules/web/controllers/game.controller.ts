@@ -25,9 +25,9 @@ import {
   ErrorResponseDto,
   CreateGameRequestDto,
   CreateGameResponseDto,
-} from "../models/game.dto";
-import { v4 as uuidv4 } from "uuid";
+} from "../models";
 import { PLAYER_X, PLAYER_O } from "../../../common/constants";
+import { randomUUID } from "crypto";
 
 @ApiTags("Игра Крестики-Нолики")
 @Controller("game")
@@ -41,22 +41,20 @@ export class GameController {
   @ApiOperation({ summary: "Создание новой игры" })
   @ApiResponse({
     status: 201,
-    description: "Игра успешно создана",
+    description: "Игра создана",
     type: CreateGameResponseDto,
   })
   @ApiResponse({
     status: 409,
-    description: "Игра с таким UUID уже существует",
+    description: "Игра существует",
     type: ErrorResponseDto,
   })
-  @ApiBody({ type: CreateGameRequestDto })
   async createGame(
     @Body() createGameDto: CreateGameRequestDto,
   ): Promise<CreateGameResponseDto> {
     try {
-      const gameUuid = createGameDto.uuid || uuidv4();
+      const gameUuid = createGameDto.uuid || randomUUID();
 
-      // Проверяем, не существует ли уже игра с таким UUID
       const existingGame = await this.gameManagementService
         .getGame(gameUuid)
         .catch(() => null);
@@ -69,24 +67,18 @@ export class GameController {
 
       return this.gameMapper.toCreateResponseDto(game, baseUrl);
     } catch (error) {
-      if (error instanceof ConflictException) {
-        throw error;
-      }
+      if (error instanceof ConflictException) throw error;
       throw new InternalServerErrorException("Ошибка при создании игры");
     }
   }
 
   @Post(":uuid")
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: "Выполнение хода в игре" })
-  @ApiParam({
-    name: "uuid",
-    description: "UUID игры",
-    example: "123e4567-e89b-12d3-a456-426614174000",
-  })
+  @ApiOperation({ summary: "Выполнение хода" })
+  @ApiParam({ name: "uuid", description: "UUID игры" })
   @ApiResponse({
     status: 200,
-    description: "Ход успешно выполнен",
+    description: "Ход выполнен",
     type: GameResponseDto,
   })
   @ApiResponse({
@@ -99,123 +91,133 @@ export class GameController {
     description: "Игра не найдена",
     type: ErrorResponseDto,
   })
-  @ApiResponse({
-    status: 409,
-    description: "Конфликт состояния игры",
-    type: ErrorResponseDto,
-  })
-  @ApiBody({ type: MakeMoveRequestDto })
   async makeMove(
     @Param("uuid") uuid: string,
-    @Body() makeMoveDto: MakeMoveRequestDto,
+    @Body() body: any,
   ): Promise<GameResponseDto> {
     try {
-      // Проверяем, что UUID в параметре и в теле запроса совпадают
-      if (uuid !== makeMoveDto.uuid) {
-        throw new BadRequestException(
-          "UUID в параметре и в теле запроса не совпадают",
-        );
+      console.log("=== SERVER: makeMove ===");
+      console.log("UUID from URL:", uuid);
+      console.log("Full body:", JSON.stringify(body, null, 2));
+      console.log("Body.move:", body.move);
+      console.log("Body.move.row:", body.move?.row);
+      console.log("Body.move.col:", body.move?.col);
+
+      // Извлекаем данные из body
+      const moveRow = body.move?.row;
+      const moveCol = body.move?.col;
+
+      if (moveRow === undefined || moveCol === undefined) {
+        console.error("Move coordinates missing!");
+        throw new BadRequestException("Координаты хода не указаны");
       }
 
-      // Получаем текущую игру
-      const currentGame = await this.gameManagementService.getGame(uuid);
+      // Получаем игру
+      let currentGame = await this.gameManagementService.getGame(uuid);
 
-      // Валидируем игровое поле
-      const isValidBoard = this.gameManagementService.validateBoard(
-        currentGame,
-        makeMoveDto.board,
-      );
-      if (!isValidBoard) {
-        throw new BadRequestException(
-          "Некорректное игровое поле: изменены предыдущие ходы",
-        );
+      if (!currentGame) {
+        throw new NotFoundException(`Игра с UUID ${uuid} не найдена`);
       }
 
-      // Проверяем, что игра не завершена
-      if (currentGame.isGameOver) {
-        throw new BadRequestException("Игра уже завершена");
-      }
+      console.log("Game found, current turn:", currentGame.currentTurn);
+      console.log("Game board:", currentGame.getBoardMatrix());
 
-      // Проверяем, что сейчас ход пользователя
+      // Проверяем, что сейчас ход игрока
       if (currentGame.currentTurn !== PLAYER_X) {
-        throw new BadRequestException(
-          "Сейчас не ваш ход, дождитесь хода компьютера",
-        );
+        throw new BadRequestException("Сейчас не ваш ход");
       }
 
-      // Проверяем корректность хода
-      const isValidMove = this.gameMapper.validateMoveRequest(
-        makeMoveDto.board,
-        makeMoveDto.move,
-      );
-      if (!isValidMove) {
-        throw new BadRequestException(
-          "Некорректный ход: клетка занята или выходит за пределы",
-        );
+      // Проверяем, что клетка пуста
+      if (currentGame.getBoardMatrix()[moveRow][moveCol] !== 0) {
+        throw new BadRequestException("Клетка уже занята");
       }
 
-      // Проверяем, что ход соответствует игроку
-      if (
-        makeMoveDto.board[makeMoveDto.move.row][makeMoveDto.move.col] !==
-        PLAYER_X
-      ) {
-        throw new BadRequestException(
-          "Некорректный ход: значение не соответствует крестику",
-        );
+      // Делаем ход игрока
+      const moveResult = currentGame.makeMove(moveRow, moveCol, PLAYER_X);
+      console.log("Player move result:", moveResult);
+
+      if (!moveResult) {
+        throw new BadRequestException("Не удалось сделать ход");
       }
 
-      // Обрабатываем ход пользователя и получаем ответ компьютера
-      const updatedGame = await this.gameManagementService.processUserMove(
-        uuid,
-        makeMoveDto.move,
-      );
+      // Сохраняем после хода игрока
+      await this.gameManagementService["gameRepository"].update(currentGame);
+      console.log("Game saved after player move");
 
-      return this.gameMapper.toResponseDto(updatedGame);
+      // Если игра не закончена, делаем ход компьютера
+      if (!currentGame.isGameOver) {
+        console.log("Making computer move...");
+        const computerMove =
+          this.gameManagementService.getNextMove(currentGame);
+        console.log("Computer move:", computerMove);
+
+        if (
+          computerMove &&
+          computerMove.row !== -1 &&
+          computerMove.col !== -1
+        ) {
+          const computerMoveResult = currentGame.makeMove(
+            computerMove.row,
+            computerMove.col,
+            PLAYER_O,
+          );
+          console.log("Computer move result:", computerMoveResult);
+
+          if (computerMoveResult) {
+            await this.gameManagementService["gameRepository"].update(
+              currentGame,
+            );
+            console.log("Game saved after computer move");
+          }
+        }
+      }
+
+      const response = this.gameMapper.toResponseDto(currentGame);
+      console.log("Response prepared:", response);
+
+      return response;
     } catch (error) {
-      if (error instanceof BadRequestException) {
-        throw error;
-      }
-      if (error instanceof NotFoundException) {
-        throw error;
-      }
-      if (error instanceof ConflictException) {
-        throw error;
-      }
+      console.error("=== SERVER ERROR ===");
+      console.error("Error:", error);
+      console.error("Error message:", error.message);
+      console.error("Error stack:", error.stack);
 
-      throw new InternalServerErrorException("Ошибка при обработке хода");
+      if (error instanceof BadRequestException) throw error;
+      if (error instanceof NotFoundException) throw error;
+
+      throw new InternalServerErrorException(
+        `Ошибка при обработке хода: ${error.message}`,
+      );
     }
   }
 
   @Post(":uuid/validate")
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: "Валидация игрового поля" })
-  @ApiParam({
-    name: "uuid",
-    description: "UUID игры",
-    example: "123e4567-e89b-12d3-a456-426614174000",
-  })
-  @ApiResponse({ status: 200, description: "Результат валидации" })
+  @ApiOperation({ summary: "Валидация поля" })
   async validateGameBoard(
     @Param("uuid") uuid: string,
     @Body() validateDto: { board: number[][] },
   ): Promise<{ isValid: boolean; message?: string }> {
     try {
       const game = await this.gameManagementService.getGame(uuid);
+      if (!game) {
+        return {
+          isValid: false,
+          message: `Игра с UUID ${uuid} не найдена`,
+        };
+      }
       const isValid = this.gameManagementService.validateBoard(
         game,
         validateDto.board,
       );
-
       return {
         isValid,
-        message: isValid
-          ? "Игровое поле валидно"
-          : "Игровое поле некорректно: обнаружены изменения предыдущих ходов",
+        message: isValid ? "Поле валидно" : "Поле некорректно",
       };
     } catch (error) {
       return {
         isValid: false,
-        message: error.message || "Ошибка при валидации",
+        message: error instanceof Error ? error.message : "Ошибка валидации",
       };
     }
   }

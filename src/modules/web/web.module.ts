@@ -6,7 +6,7 @@ import { AllExceptionsFilter } from "./filters/http-exception.filter";
 import { DatasourceModule } from "../datasource/datasource.module";
 
 @Module({
-  imports: [DatasourceModule],
+  imports: [DatasourceModule], // Импортируем DatasourceModule для использования GameManagementService
   controllers: [GameController],
   providers: [
     GameMapper,

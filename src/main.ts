@@ -1,28 +1,46 @@
 import { NestFactory } from "@nestjs/core";
 import { ValidationPipe } from "@nestjs/common";
+import { NestExpressApplication } from "@nestjs/platform-express";
+import { join } from "path";
 import { AppModule } from "./app.module";
 import { setupSwagger } from "./common/swagger.config";
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
-  // Глобальная валидация DTO
+  // Правильный путь к статическим файлам
+  // __dirname = dist, поэтому поднимаемся на уровень выше и идем в src/public
+  app.useStaticAssets(join(__dirname, "..", "src", "public"));
+
+  // Альтернативный вариант - если файлы скопированы в dist
+  // app.useStaticAssets(join(__dirname, 'public'));
+
+  // Устанавливаем глобальный префикс /api для API
+  app.setGlobalPrefix("api");
+
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
-      forbidNonWhitelisted: true,
       transform: true,
     }),
   );
 
-  // Включаем CORS для возможности запросов из браузера
-  app.enableCors();
+  // Настройка CORS
+  app.enableCors({
+    origin: true,
+    methods: "GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS",
+    credentials: true,
+    allowedHeaders: "Content-Type, Accept, Authorization",
+  });
 
-  // Настройка Swagger документации
   setupSwagger(app);
 
   await app.listen(3000);
-  console.log(`Application is running on: ${await app.getUrl()}`);
-  console.log(`Swagger documentation: ${await app.getUrl()}/api/docs`);
+  console.log(`🚀 Приложение запущено на: http://localhost:3000`);
+  console.log(`📚 Swagger документация: http://localhost:3000/api/docs`);
+  console.log(`🎮 Игра доступна по адресу: http://localhost:3000`);
+  console.log(
+    `📁 Статические файлы из: ${join(__dirname, "..", "src", "public")}`,
+  );
 }
 bootstrap();

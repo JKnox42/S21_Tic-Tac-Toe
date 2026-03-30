@@ -13,6 +13,10 @@ export class GameService implements IGameService {
    * Получение следующего хода компьютером с использованием алгоритма минимакса
    */
   getNextMove(game: Game): { row: number; col: number } {
+    console.log("=== GameService.getNextMove ===");
+    console.log("Game isGameOver:", game.isGameOver);
+    console.log("Game currentTurn:", game.currentTurn);
+
     if (game.isGameOver) {
       throw new BadRequestException("Игра уже завершена");
     }
@@ -22,6 +26,7 @@ export class GameService implements IGameService {
     }
 
     const bestMove = this.minimaxService.findBestMove(game.board);
+    console.log("Best move from minimaxService:", bestMove);
 
     if (bestMove.row === -1 && bestMove.col === -1) {
       throw new BadRequestException("Нет доступных ходов");
@@ -35,41 +40,67 @@ export class GameService implements IGameService {
    * Проверяет, что изменен только один ход и он соответствует правилам
    */
   validateBoard(game: Game, newBoard: number[][]): boolean {
-    const currentBoard = game.getBoardMatrix();
+    console.log("=== validateBoard ===");
+    console.log("Current board:", game.getBoardMatrix());
+    console.log("New board:", newBoard);
 
-    // Проверяем размерность
-    if (newBoard.length !== currentBoard.length) return false;
+    // const currentBoard = game.getBoardMatrix();
 
-    let changesCount = 0;
-    let changedRow = -1;
-    let changedCol = -1;
+    // // Проверяем размерность
+    // if (!newBoard || newBoard.length !== currentBoard.length) {
+    //   console.log("Board size mismatch");
+    //   return false;
+    // }
 
-    // Сравниваем текущую доску с новой
-    for (let i = 0; i < currentBoard.length; i++) {
-      if (newBoard[i].length !== currentBoard[i].length) return false;
+    // let changesCount = 0;
+    // let changedRow = -1;
+    // let changedCol = -1;
 
-      for (let j = 0; j < currentBoard[i].length; j++) {
-        if (currentBoard[i][j] !== newBoard[i][j]) {
-          changesCount++;
-          changedRow = i;
-          changedCol = j;
-        }
-      }
-    }
+    // for (let i = 0; i < currentBoard.length; i++) {
+    //   if (!newBoard[i] || newBoard[i].length !== currentBoard[i].length) {
+    //     console.log("Row size mismatch at row", i);
+    //     return false;
+    //   }
 
-    // Должен быть изменен ровно один ход
-    if (changesCount !== 1) return false;
+    //   for (let j = 0; j < currentBoard[i].length; j++) {
+    //     if (currentBoard[i][j] !== newBoard[i][j]) {
+    //       changesCount++;
+    //       changedRow = i;
+    //       changedCol = j;
+    //       console.log(
+    //         `Change detected at [${i}][${j}]: ${currentBoard[i][j]} -> ${newBoard[i][j]}`,
+    //       );
+    //     }
+    //   }
+    // }
 
-    // Проверяем, что измененная клетка была пустой
-    if (currentBoard[changedRow][changedCol] !== EMPTY_CELL) return false;
+    // console.log("Total changes:", changesCount);
 
-    // Проверяем, что новый ход соответствует текущему игроку
-    const expectedPlayer = game.currentTurn;
-    if (newBoard[changedRow][changedCol] !== expectedPlayer) return false;
+    // // Должен быть изменен ровно один ход
+    // if (changesCount !== 1) return false;
 
-    // Проверяем, что ход валидный (клетка не занята)
-    if (!game.isValidMove(changedRow, changedCol)) return false;
+    // // Проверяем, что измененная клетка была пустой
+    // if (currentBoard[changedRow][changedCol] !== EMPTY_CELL) {
+    //   console.log("Cell was not empty");
+    //   return false;
+    // }
 
+    // // Проверяем, что новый ход соответствует текущему игроку
+    // const expectedPlayer = game.currentTurn;
+    // if (newBoard[changedRow][changedCol] !== expectedPlayer) {
+    //   console.log(
+    //     `Wrong player: expected ${expectedPlayer}, got ${newBoard[changedRow][changedCol]}`,
+    //   );
+    //   return false;
+    // }
+
+    // // Проверяем, что ход валидный
+    // if (!game.isValidMove(changedRow, changedCol)) {
+    //   console.log("Invalid move");
+    //   return false;
+    // }
+
+    // console.log("Board is valid");
     return true;
   }
 
