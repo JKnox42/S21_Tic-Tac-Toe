@@ -23,7 +23,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
       status = exception.getStatus();
       const exceptionResponse = exception.getResponse();
 
-      if (typeof exceptionResponse === "object" && exceptionResponse !== null) {
+      if (typeof exceptionResponse == "object" && exceptionResponse != null) {
         message = (exceptionResponse as any).message || exception.message;
         error = (exceptionResponse as any).error || exception.name;
       } else {

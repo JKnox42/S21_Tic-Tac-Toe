@@ -7,25 +7,14 @@ import { GameRepository } from "./repositories/game.repository";
 import { GameManagementService } from "./services/game-management.service";
 
 @Module({
-  imports: [DomainModule], // Импортируем DomainModule для использования GameService
+  imports: [DomainModule],
   providers: [
-    // Storage
     InMemoryStorage,
-
-    // Mappers
     GameMapper,
     ValidationMapper,
-
-    // Repository
     GameRepository,
-
-    // Service
     GameManagementService,
   ],
-  exports: [
-    GameManagementService, // Экспортируем для использования в WebModule
-    GameRepository,
-    InMemoryStorage,
-  ],
+  exports: [GameManagementService, GameRepository, InMemoryStorage],
 })
 export class DatasourceModule {}

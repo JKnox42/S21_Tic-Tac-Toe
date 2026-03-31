@@ -5,6 +5,6 @@ import { ValidationService } from "./services/validation.service";
 
 @Module({
   providers: [GameService, MinimaxService, ValidationService],
-  exports: [GameService, ValidationService], // Экспортируем для использования в других модулях
+  exports: [GameService, ValidationService],
 })
 export class DomainModule {}

@@ -1,5 +1,5 @@
 import { Board } from "./board.model";
-import { PLAYER_X, PLAYER_O, EMPTY_CELL } from "../../../common/constants";
+import { PLAYER_X, PLAYER_O } from "../../../common/constants";
 
 export interface IGame {
   uuid: string;
@@ -23,25 +23,20 @@ export class Game implements IGame {
   }
 
   makeMove(row: number, col: number, player: number): boolean {
-    console.log(`=== makeMove: player ${player} to [${row}][${col}] ===`);
-
     if (this.isGameOver) {
       console.log("Game is over");
       return false;
     }
 
-    if (this.currentTurn !== player) {
+    if (this.currentTurn != player) {
       console.log(`Wrong turn: expected ${this.currentTurn}, got ${player}`);
       return false;
     }
 
     const success = this.board.makeMove(row, col, player);
     if (success) {
-      this.currentTurn = this.currentTurn === PLAYER_X ? PLAYER_O : PLAYER_X;
+      this.currentTurn = this.currentTurn == PLAYER_X ? PLAYER_O : PLAYER_X;
       this.checkAndUpdateGameStatus();
-      console.log("Move successful, new turn:", this.currentTurn);
-      console.log("Game over:", this.isGameOver);
-      console.log("Winner:", this.winner);
       return true;
     }
 
@@ -51,7 +46,7 @@ export class Game implements IGame {
 
   private checkAndUpdateGameStatus(): void {
     const winner = this.board.checkWinner();
-    if (winner !== null) {
+    if (winner != null) {
       this.winner = winner;
       this.isGameOver = true;
     } else if (this.board.isFull()) {

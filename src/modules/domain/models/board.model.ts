@@ -1,20 +1,18 @@
-import { BOARD_SIZE, EMPTY_CELL } from "../../../common/constants";
-
 export class Board {
   private matrix: number[][];
 
-  constructor(size: number = BOARD_SIZE) {
+  constructor(size: number = 3) {
     this.matrix = Array(size)
       .fill(null)
-      .map(() => Array(size).fill(EMPTY_CELL));
+      .map(() => Array(size).fill(0));
   }
 
   getMatrix(): number[][] {
-    return this.matrix.map((row) => [...row]); // Возвращаем копию
+    return this.matrix.map((row) => [...row]);
   }
 
   setMatrix(matrix: number[][]): void {
-    this.matrix = matrix.map((row) => [...row]); // Сохраняем копию
+    this.matrix = matrix.map((row) => [...row]);
   }
 
   makeMove(row: number, col: number, player: number): boolean {
@@ -27,23 +25,19 @@ export class Board {
 
   isValidMove(row: number, col: number): boolean {
     return (
-      row >= 0 &&
-      row < BOARD_SIZE &&
-      col >= 0 &&
-      col < BOARD_SIZE &&
-      this.matrix[row][col] === EMPTY_CELL
+      row >= 0 && row < 3 && col >= 0 && col < 3 && this.matrix[row][col] == 0
     );
   }
 
   isFull(): boolean {
-    return this.matrix.every((row) => row.every((cell) => cell !== EMPTY_CELL));
+    return this.matrix.every((row) => row.every((cell) => cell != 0));
   }
 
   getEmptyCells(): { row: number; col: number }[] {
     const empty: { row: number; col: number }[] = [];
-    for (let i = 0; i < BOARD_SIZE; i++) {
-      for (let j = 0; j < BOARD_SIZE; j++) {
-        if (this.matrix[i][j] === EMPTY_CELL) {
+    for (let i = 0; i < 3; i++) {
+      for (let j = 0; j < 3; j++) {
+        if (this.matrix[i][j] == 0) {
           empty.push({ row: i, col: j });
         }
       }
@@ -52,37 +46,31 @@ export class Board {
   }
 
   checkWinner(): number | null {
-    // Проверка строк
-    for (let i = 0; i < BOARD_SIZE; i++) {
+    for (let i = 0; i < 3; i++) {
       const rowWinner = this.checkLine(this.matrix[i]);
-      if (rowWinner !== null) return rowWinner;
+      if (rowWinner != null) return rowWinner;
     }
 
-    // Проверка столбцов
-    for (let j = 0; j < BOARD_SIZE; j++) {
+    for (let j = 0; j < 3; j++) {
       const column = this.matrix.map((row) => row[j]);
       const colWinner = this.checkLine(column);
-      if (colWinner !== null) return colWinner;
+      if (colWinner != null) return colWinner;
     }
 
-    // Проверка главной диагонали
     const mainDiagonal = this.matrix.map((row, i) => row[i]);
     const mainWinner = this.checkLine(mainDiagonal);
-    if (mainWinner !== null) return mainWinner;
+    if (mainWinner != null) return mainWinner;
 
-    // Проверка побочной диагонали
-    const secondaryDiagonal = this.matrix.map(
-      (row, i) => row[BOARD_SIZE - 1 - i],
-    );
+    const secondaryDiagonal = this.matrix.map((row, i) => row[2 - i]);
     const secondaryWinner = this.checkLine(secondaryDiagonal);
-    if (secondaryWinner !== null) return secondaryWinner;
+    if (secondaryWinner != null) return secondaryWinner;
 
     return null;
   }
 
   private checkLine(line: number[]): number | null {
     const first = line[0];
-    if (first !== EMPTY_CELL && line.every((cell) => cell === first)) {
+    if (first != 0 && line.every((cell) => cell == first)) {
       return first;
     }
     return null;
