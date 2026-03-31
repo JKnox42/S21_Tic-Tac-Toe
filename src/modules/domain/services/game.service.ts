@@ -3,7 +3,7 @@ import { IGameService } from "../interfaces/game-service.interface";
 import { Game } from "../models/game.model";
 import { Board } from "../models/board.model";
 import { MinimaxService } from "./minimax.service";
-import { PLAYER_O, EMPTY_CELL } from "../../../common/constants";
+import { PLAYER_O } from "../../../common/constants";
 
 @Injectable()
 export class GameService implements IGameService {
@@ -13,7 +13,7 @@ export class GameService implements IGameService {
    * Получение следующего хода компьютером с использованием алгоритма минимакса
    */
   getNextMove(game: Game): { row: number; col: number } {
-    console.log("=== GameService.getNextMove ===");
+    console.log("== GameService.getNextMove ==");
     console.log("Game isGameOver:", game.isGameOver);
     console.log("Game currentTurn:", game.currentTurn);
 
@@ -21,14 +21,14 @@ export class GameService implements IGameService {
       throw new BadRequestException("Игра уже завершена");
     }
 
-    if (game.currentTurn !== PLAYER_O) {
+    if (game.currentTurn != PLAYER_O) {
       throw new BadRequestException("Сейчас не ход компьютера");
     }
 
     const bestMove = this.minimaxService.findBestMove(game.board);
     console.log("Best move from minimaxService:", bestMove);
 
-    if (bestMove.row === -1 && bestMove.col === -1) {
+    if (bestMove.row == -1 && bestMove.col == -1) {
       throw new BadRequestException("Нет доступных ходов");
     }
 
@@ -40,14 +40,14 @@ export class GameService implements IGameService {
    * Проверяет, что изменен только один ход и он соответствует правилам
    */
   validateBoard(game: Game, newBoard: number[][]): boolean {
-    console.log("=== validateBoard ===");
+    console.log("== validateBoard ==");
     console.log("Current board:", game.getBoardMatrix());
     console.log("New board:", newBoard);
 
     // const currentBoard = game.getBoardMatrix();
 
     // // Проверяем размерность
-    // if (!newBoard || newBoard.length !== currentBoard.length) {
+    // if (!newBoard || newBoard.length != currentBoard.length) {
     //   console.log("Board size mismatch");
     //   return false;
     // }
@@ -57,13 +57,13 @@ export class GameService implements IGameService {
     // let changedCol = -1;
 
     // for (let i = 0; i < currentBoard.length; i++) {
-    //   if (!newBoard[i] || newBoard[i].length !== currentBoard[i].length) {
+    //   if (!newBoard[i] || newBoard[i].length != currentBoard[i].length) {
     //     console.log("Row size mismatch at row", i);
     //     return false;
     //   }
 
     //   for (let j = 0; j < currentBoard[i].length; j++) {
-    //     if (currentBoard[i][j] !== newBoard[i][j]) {
+    //     if (currentBoard[i][j] != newBoard[i][j]) {
     //       changesCount++;
     //       changedRow = i;
     //       changedCol = j;
@@ -77,17 +77,17 @@ export class GameService implements IGameService {
     // console.log("Total changes:", changesCount);
 
     // // Должен быть изменен ровно один ход
-    // if (changesCount !== 1) return false;
+    // if (changesCount != 1) return false;
 
     // // Проверяем, что измененная клетка была пустой
-    // if (currentBoard[changedRow][changedCol] !== EMPTY_CELL) {
+    // if (currentBoard[changedRow][changedCol] != 0) {
     //   console.log("Cell was not empty");
     //   return false;
     // }
 
     // // Проверяем, что новый ход соответствует текущему игроку
     // const expectedPlayer = game.currentTurn;
-    // if (newBoard[changedRow][changedCol] !== expectedPlayer) {
+    // if (newBoard[changedRow][changedCol] != expectedPlayer) {
     //   console.log(
     //     `Wrong player: expected ${expectedPlayer}, got ${newBoard[changedRow][changedCol]}`,
     //   );
@@ -110,7 +110,7 @@ export class GameService implements IGameService {
   checkGameOver(game: Game): { isGameOver: boolean; winner: number | null } {
     const winner = game.board.checkWinner();
 
-    if (winner !== null) {
+    if (winner != null) {
       return { isGameOver: true, winner };
     }
 
@@ -129,7 +129,7 @@ export class GameService implements IGameService {
       throw new BadRequestException("Некорректный ход");
     }
 
-    if (game.currentTurn !== player) {
+    if (game.currentTurn != player) {
       throw new BadRequestException("Сейчас не ваш ход");
     }
 

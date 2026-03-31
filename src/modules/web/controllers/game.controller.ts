@@ -10,17 +10,10 @@ import {
   ConflictException,
   InternalServerErrorException,
 } from "@nestjs/common";
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiParam,
-  ApiBody,
-} from "@nestjs/swagger";
+import { ApiTags, ApiOperation, ApiResponse, ApiParam } from "@nestjs/swagger";
 import { GameManagementService } from "../../datasource/services/game-management.service";
 import { GameMapper } from "../mappers/game.mapper";
 import {
-  MakeMoveRequestDto,
   GameResponseDto,
   ErrorResponseDto,
   CreateGameRequestDto,
@@ -96,92 +89,59 @@ export class GameController {
     @Body() body: any,
   ): Promise<GameResponseDto> {
     try {
-      console.log("=== SERVER: makeMove ===");
-      console.log("UUID from URL:", uuid);
-      console.log("Full body:", JSON.stringify(body, null, 2));
-      console.log("Body.move:", body.move);
-      console.log("Body.move.row:", body.move?.row);
-      console.log("Body.move.col:", body.move?.col);
-
-      // Извлекаем данные из body
       const moveRow = body.move?.row;
       const moveCol = body.move?.col;
 
-      if (moveRow === undefined || moveCol === undefined) {
+      if (moveRow == undefined || moveCol == undefined) {
         console.error("Move coordinates missing!");
         throw new BadRequestException("Координаты хода не указаны");
       }
 
-      // Получаем игру
       let currentGame = await this.gameManagementService.getGame(uuid);
 
       if (!currentGame) {
         throw new NotFoundException(`Игра с UUID ${uuid} не найдена`);
       }
 
-      console.log("Game found, current turn:", currentGame.currentTurn);
-      console.log("Game board:", currentGame.getBoardMatrix());
-
-      // Проверяем, что сейчас ход игрока
-      if (currentGame.currentTurn !== PLAYER_X) {
+      if (currentGame.currentTurn != PLAYER_X) {
         throw new BadRequestException("Сейчас не ваш ход");
       }
 
-      // Проверяем, что клетка пуста
-      if (currentGame.getBoardMatrix()[moveRow][moveCol] !== 0) {
+      if (currentGame.getBoardMatrix()[moveRow][moveCol] != 0) {
         throw new BadRequestException("Клетка уже занята");
       }
 
-      // Делаем ход игрока
       const moveResult = currentGame.makeMove(moveRow, moveCol, PLAYER_X);
       console.log("Player move result:", moveResult);
 
-      if (!moveResult) {
-        throw new BadRequestException("Не удалось сделать ход");
-      }
+      if (!moveResult) throw new BadRequestException("Не удалось сделать ход");
 
-      // Сохраняем после хода игрока
       await this.gameManagementService["gameRepository"].update(currentGame);
       console.log("Game saved after player move");
 
-      // Если игра не закончена, делаем ход компьютера
       if (!currentGame.isGameOver) {
-        console.log("Making computer move...");
         const computerMove =
           this.gameManagementService.getNextMove(currentGame);
-        console.log("Computer move:", computerMove);
 
-        if (
-          computerMove &&
-          computerMove.row !== -1 &&
-          computerMove.col !== -1
-        ) {
+        if (computerMove && computerMove.row != -1 && computerMove.col != -1) {
           const computerMoveResult = currentGame.makeMove(
             computerMove.row,
             computerMove.col,
             PLAYER_O,
           );
-          console.log("Computer move result:", computerMoveResult);
 
           if (computerMoveResult) {
             await this.gameManagementService["gameRepository"].update(
               currentGame,
             );
-            console.log("Game saved after computer move");
           }
         }
       }
 
       const response = this.gameMapper.toResponseDto(currentGame);
-      console.log("Response prepared:", response);
 
       return response;
     } catch (error) {
-      console.error("=== SERVER ERROR ===");
-      console.error("Error:", error);
-      console.error("Error message:", error.message);
-      console.error("Error stack:", error.stack);
-
       if (error instanceof BadRequestException) throw error;
       if (error instanceof NotFoundException) throw error;
 

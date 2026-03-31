@@ -25,6 +25,6 @@
     },
     "types": ["node", "express"]
   },
-  "include": ["./src/**/*"],
+  "include": ["./src/**/*", "src/modules/web/config/routes.config.ts"],
   "exclude": ["node_modules", "dist"]
 }

@@ -33,7 +33,7 @@ export class GameManagementService implements IGameService {
     uuid: string,
     userMove: { row: number; col: number },
   ): Promise<Game> {
-    console.log("=== processUserMove ===");
+    console.log("== processUserMove ==");
     console.log("UUID:", uuid);
     console.log("Move:", userMove);
 
@@ -47,7 +47,7 @@ export class GameManagementService implements IGameService {
     }
 
     // Проверяем, что сейчас ход пользователя
-    if (game.currentTurn !== PLAYER_X) {
+    if (game.currentTurn != PLAYER_X) {
       throw new BadRequestException("Сейчас не ваш ход");
     }
 
@@ -72,7 +72,7 @@ export class GameManagementService implements IGameService {
         const computerMove = this.getNextMove(game);
         console.log("Computer move:", computerMove);
 
-        if (computerMove.row !== -1 && computerMove.col !== -1) {
+        if (computerMove.row != -1 && computerMove.col != -1) {
           game.makeMove(computerMove.row, computerMove.col, PLAYER_O);
           console.log("Computer move made, new board:", game.getBoardMatrix());
           await this.gameRepository.update(game);
@@ -92,7 +92,7 @@ export class GameManagementService implements IGameService {
    * Реализация методов интерфейса IGameService
    */
   getNextMove(game: Game): { row: number; col: number } {
-    console.log("=== getNextMove called ===");
+    console.log("== getNextMove called ==");
     console.log("Game isGameOver:", game.isGameOver);
     console.log("Game currentTurn:", game.currentTurn);
 
@@ -101,7 +101,7 @@ export class GameManagementService implements IGameService {
       return { row: -1, col: -1 };
     }
 
-    if (game.currentTurn !== PLAYER_O) {
+    if (game.currentTurn != PLAYER_O) {
       console.log("Not computer turn, returning -1");
       return { row: -1, col: -1 };
     }

@@ -30,16 +30,16 @@ export class GameMapper {
 
   private getGameMessage(game: Game): string | undefined {
     if (game.isGameOver) {
-      if (game.winner === PLAYER_X) {
+      if (game.winner == PLAYER_X) {
         return "Поздравляем! Вы выиграли! 🎉";
-      } else if (game.winner === PLAYER_O) {
+      } else if (game.winner == PLAYER_O) {
         return "Компьютер выиграл. Попробуйте еще раз! 🤖";
       } else {
         return "Ничья! Отличная игра! 🤝";
       }
     }
 
-    if (game.currentTurn === PLAYER_X) {
+    if (game.currentTurn == PLAYER_X) {
       return "Ваш ход (крестики)";
     } else {
       return "Ход компьютера (нолики)...";
@@ -50,16 +50,16 @@ export class GameMapper {
     board: number[][],
     move: { row: number; col: number },
   ): boolean {
-    if (!board || board.length !== 3) return false;
+    if (!board || board.length != 3) return false;
 
     for (let i = 0; i < 3; i++) {
-      if (!board[i] || board[i].length !== 3) return false;
+      if (!board[i] || board[i].length != 3) return false;
     }
 
     if (move.row < 0 || move.row > 2 || move.col < 0 || move.col > 2)
       return false;
 
-    if (board[move.row][move.col] !== 0) return false;
+    if (board[move.row][move.col] != 0) return false;
 
     return true;
   }
@@ -69,12 +69,12 @@ export class GameMapper {
     move: { row: number; col: number },
     expectedPlayer: number,
   ): boolean {
-    return board[move.row][move.col] === expectedPlayer;
+    return board[move.row][move.col] == expectedPlayer;
   }
 
   getPlayerName(player: number): string {
-    if (player === PLAYER_X) return "Игрок (крестики)";
-    if (player === PLAYER_O) return "Компьютер (нолики)";
+    if (player == PLAYER_X) return "Игрок (крестики)";
+    if (player == PLAYER_O) return "Компьютер (нолики)";
     return "Неизвестно";
   }
 }
