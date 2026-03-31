@@ -133,3 +133,4 @@ dist/
 *.log
 .DS_Store
 .env
+*.tsbuildinfo

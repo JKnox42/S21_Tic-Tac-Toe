@@ -112,12 +112,10 @@ export class GameController {
       }
 
       const moveResult = currentGame.makeMove(moveRow, moveCol, PLAYER_X);
-      console.log("Player move result:", moveResult);
 
       if (!moveResult) throw new BadRequestException("Не удалось сделать ход");
 
       await this.gameManagementService["gameRepository"].update(currentGame);
-      console.log("Game saved after player move");
 
       if (!currentGame.isGameOver) {
         const computerMove =

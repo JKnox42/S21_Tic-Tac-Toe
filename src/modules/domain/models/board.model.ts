@@ -8,11 +8,11 @@ export class Board {
   }
 
   getMatrix(): number[][] {
-    return this.matrix.map((row) => [...row]); // Возвращаем копию
+    return this.matrix.map((row) => [...row]);
   }
 
   setMatrix(matrix: number[][]): void {
-    this.matrix = matrix.map((row) => [...row]); // Сохраняем копию
+    this.matrix = matrix.map((row) => [...row]);
   }
 
   makeMove(row: number, col: number, player: number): boolean {
@@ -46,25 +46,21 @@ export class Board {
   }
 
   checkWinner(): number | null {
-    // Проверка строк
     for (let i = 0; i < 3; i++) {
       const rowWinner = this.checkLine(this.matrix[i]);
       if (rowWinner != null) return rowWinner;
     }
 
-    // Проверка столбцов
     for (let j = 0; j < 3; j++) {
       const column = this.matrix.map((row) => row[j]);
       const colWinner = this.checkLine(column);
       if (colWinner != null) return colWinner;
     }
 
-    // Проверка главной диагонали
     const mainDiagonal = this.matrix.map((row, i) => row[i]);
     const mainWinner = this.checkLine(mainDiagonal);
     if (mainWinner != null) return mainWinner;
 
-    // Проверка побочной диагонали
     const secondaryDiagonal = this.matrix.map((row, i) => row[2 - i]);
     const secondaryWinner = this.checkLine(secondaryDiagonal);
     if (secondaryWinner != null) return secondaryWinner;
